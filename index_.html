@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Oxygen Stations Map</title>
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <style>
+      #map {
+        height: 100vh;
+        width: 100%;
+      }
+
+      .icon-wrap {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        cursor: pointer;
+        color: white;
+      }
+
+      .hover-label {
+        position: absolute;
+        bottom: 48px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.8);
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+        display: none;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+      /* ================= MAP ================= */
+      const map = L.map("map").setView(
+        [7.262542526983923, 38.65560105912916],
+        9.4,
+      );
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+      }).addTo(map);
+
+      /* ============ COLORS ============ */
+      const STATION_COLOR = "#1abc9c";
+      const USER_COLOR = "#3498db";
+      const ROUTE_COLOR = "#8e44ad";
+      const CIRCLE_COLOR = "#48c9b0";
+
+      let activeRoute = null;
+
+      /* ============ HARDCODED DATA ============ */
+      const data___ = {
+        fuel_stations: [
+          {
+            name: "Dessie Hospital",
+            lat: 11.127406489813021,
+            lon: 39.63647652379229,
+            grouped_stations: [
+              {
+                name: "Kemise General Hospital",
+                lat: 10.807680253634569,
+                lon: 39.85762738971073,
+              },
+              {
+                name: "Mekaneselm Hospital",
+                lat: 11.189442003351807,
+                lon: 39.61307928253879,
+              },
+              {
+                name: "Tenta Primary Hospital",
+                lat: 11.27219226473412,
+                lon: 39.2512108022149,
+              },
+
+              {
+                name: "Hayk Primary Hospital",
+                lat: 11.299471682685393,
+                lon: 39.68541583146024,
+              },
+              {
+                name: "W/ro Siheen General Hospital",
+                lat: 11.133535865524895,
+                lon: 39.633043846414814,
+              },
+              {
+                name: "Bati General Hospital",
+                lat: 11.135244969629847,
+                lon: 39.632368683039,
+              },
+              {
+                name: "Woldia Hospital",
+                lat: 11.833674250024805,
+                lon: 39.59911087303744,
+              },
+            ],
+          },
+        ],
+      };
+
+      ////////////////////////////////////
+
+      const data__ = {
+        fuel_stations: [
+          {
+            name: "Haramaya General Hospital",
+            lat: 9.388729831151291,
+            lon: 42.017829081142544,
+            grouped_stations: [
+              {
+                name: "Bedeno Primary Hospital",
+                lat: 9.10572929276315,
+                lon: 41.630574635524376,
+              },
+              {
+                name: "Bisidimo Hospital",
+                lat: 9.21221746682379,
+                lon: 42.22024705230489,
+              },
+              {
+                name: "Chelenko Primary Hospital",
+                lat: 9.316708245757406,
+                lon: 42.12050740648728,
+              },
+              {
+                name: "Deder General hospital",
+                lat: 9.329558822377297,
+                lon: 41.44634416023178,
+              },
+              {
+                name: "Gara Muleta Hospital",
+                lat: 9.16223606256575,
+                lon: 41.85134693918501,
+              },
+              {
+                name: "Gursum Primary Hospital",
+                lat: 9.350367661149603,
+                lon: 42.410636229709084,
+              },
+              {
+                name: "Hariro Primary Hospital",
+                lat: 9.510599324911214,
+                lon: 42.42891445491185,
+              },
+              {
+                name: "Midega Tola Primary Hospital",
+                lat: 9.42266417122567,
+                lon: 42.03253198812735,
+              },
+            ],
+          },
+        ],
+      };
+
+      const data_ = {
+        fuel_stations: [
+          {
+            name: "Shashemene Comprehensive Specialized Hospital",
+            lat: 7.684893568994339,
+            lon: 36.85468674884758,
+            grouped_stations: [
+              {
+                name: "Agaro General Hospital",
+                lat: 7.885147282789671,
+                lon: 36.581725876502404,
+              },
+              { name: "Awetu Primary Hospital", lat: 7.66937, lon: 36.83629 },
+              { name: "Dedo Primary Hospital", lat: 7.6839, lon: 36.8452 },
+              {
+                name: "DIMTU PRIMARY HOSPITAL",
+                lat: 7.869943431291978,
+                lon: 37.2420965522868,
+              },
+              {
+                name: "Firomsis General Hospital",
+                lat: 7.666116320649547,
+                lon: 36.839866865778724,
+              },
+              {
+                name: "GRAND VALLEY PRIMARY HOSPITAL",
+                lat: 7.675411954046029,
+                lon: 36.83733220995463,
+              },
+              {
+                name: "Limu Genet Hospital",
+                lat: 8.112957086357472,
+                lon: 36.95177851063404,
+              },
+              {
+                name: "Alem Gebeya Primary Hospital",
+                lat: 7.715835485702134,
+                lon: 38.20192179160415,
+              },
+              {
+                name: "Seka Chekorsa Primary Hospital",
+                lat: 7.529293207232608,
+                lon: 36.072989610193666,
+              },
+              {
+                name: "Negele Arsi General Hospital & Medical College",
+                lat: 7.656955290927642,
+                lon: 36.84475182344906,
+              },
+            ],
+          },
+        ],
+      };
+
+      const data = {
+        fuel_stations: [
+          {
+            name: "Shashemene Comprehensive Specialized Hospital",
+            lat: 7.26252124146018,
+            lon: 38.65547231310751,
+            grouped_stations: [
+              {
+                name: "Agaro General Hospital",
+                lat: 7.885147282789671,
+                lon: 36.581725876502404,
+              },
+              {
+                name: "Batu General Hospital",
+                lat: 7.927903986537142,
+                lon: 38.70461995228746,
+              },
+              {
+                name: "Bokoji Primary Hospital",
+                lat: 7.544270344223446,
+                lon: 39.25383627927203,
+              },
+              {
+                name: "Chilalo Shade Hospital",
+                lat: 7.961569923548104,
+                lon: 39.134024882515575,
+              },
+              {
+                name: "Dodola General Hospital",
+                lat: 6.978903739727008,
+                lon: 39.18977305217311,
+              },
+              {
+                name: "Gambo General Hospital",
+                lat: 7.306033684811289,
+                lon: 38.81529872344484,
+              },
+              {
+                name: "Kersa Primary Hospital",
+                lat: 7.517654771862737,
+                lon: 38.98370865820653,
+              },
+              {
+                name: "Kokosa Primary Hospital",
+                lat: 6.75871524983558,
+                lon: 38.806114146168554,
+              },
+              {
+                name: "SHENAN GIBE GENERAL HOSPITAL",
+                lat: 7.657104155324277,
+                lon: 36.844826925295024,
+              },
+            ],
+          },
+        ],
+      };
+
+      /* ============ ICON FUNCTIONS ============ */
+
+      function stationIcon(name) {
+        return L.divIcon({
+          html: `
+        <div class="icon-wrap" style="background:${STATION_COLOR};width:42px;height:42px;">
+          <i class="fas fa-lungs fa-lg"></i>
+          <div class="hover-label">${name}</div>
+        </div>
+      `,
+          className: "",
+          iconSize: [42, 42],
+          iconAnchor: [21, 42],
+        });
+      }
+
+      function userIcon(name) {
+        return L.divIcon({
+          html: `
+        <div class="icon-wrap" style="background:${USER_COLOR};width:22px;height:22px;">
+          <i class="fas fa-hospital fa-xs"></i>
+          <div class="hover-label">${name}</div>
+        </div>
+      `,
+          className: "",
+          iconSize: [22, 22],
+          iconAnchor: [11, 22],
+        });
+      }
+
+      /* ============ HOVER HANDLER ============ */
+
+      function bindHover(marker) {
+        marker.on("mouseover", (e) => {
+          const label = e.target._icon.querySelector(".hover-label");
+          if (label) label.style.display = "block";
+        });
+        marker.on("mouseout", (e) => {
+          const label = e.target._icon.querySelector(".hover-label");
+          if (label) label.style.display = "none";
+        });
+      }
+
+      /* ============ RENDER DATA ============ */
+
+      function renderall(app) {
+        app.fuel_stations.forEach((station) => {
+          const stationMarker = L.marker([station.lat, station.lon], {
+            icon: stationIcon(station.name),
+          }).addTo(map);
+
+          bindHover(stationMarker);
+
+          let stationCircle = null;
+
+          station.grouped_stations.forEach((user) => {
+            const userMarker = L.marker([user.lat, user.lon], {
+              icon: userIcon(user.name),
+            }).addTo(map);
+
+            bindHover(userMarker);
+
+            userMarker.on("click", async () => {
+              if (activeRoute) map.removeLayer(activeRoute);
+
+              const url = `https://router.project-osrm.org/route/v1/driving/${user.lon},${user.lat};${station.lon},${station.lat}?overview=full&geometries=geojson`;
+
+              const res = await fetch(url);
+              const json = await res.json();
+
+              if (json.routes.length) {
+                const route = json.routes[0];
+                const km = (route.distance / 1000).toFixed(1);
+
+                activeRoute = L.geoJSON(route.geometry, {
+                  style: {
+                    color: ROUTE_COLOR,
+                    weight: 5,
+                    opacity: 0.85,
+                    dashArray: "8,6",
+                  },
+                }).addTo(map);
+
+                map.fitBounds(activeRoute.getBounds(), { padding: [40, 40] });
+
+                userMarker
+                  .bindPopup(`🚗 ${km} km driving distance`)
+                  .openPopup();
+              }
+            });
+          });
+
+          stationMarker.on("click", () => {
+            if (stationCircle) {
+              map.removeLayer(stationCircle);
+              stationCircle = null;
+            } else {
+              stationCircle = L.circle([station.lat, station.lon], {
+                radius: 100000,
+                color: CIRCLE_COLOR,
+                fillColor: CIRCLE_COLOR,
+                fillOpacity: 0.25,
+                weight: 2,
+                dashArray: "6,8",
+              }).addTo(map);
+            }
+          });
+        });
+      }
+
+      renderall(data);
+      renderall(data_);
+      renderall(data__);
+      renderall(data___);
+    </script>
+  </body>
+</html>
